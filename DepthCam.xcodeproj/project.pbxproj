@@ -10,9 +10,22 @@
 		33F219512EF352EB00964765 /* DepthCam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DepthCam.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		335B5ED02F06FF20008F9050 /* Exceptions for "DepthCam" folder in "DepthCam" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 33F219502EF352EB00964765 /* DepthCam */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		33F219532EF352EB00964765 /* DepthCam */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				335B5ED02F06FF20008F9050 /* Exceptions for "DepthCam" folder in "DepthCam" target */,
+			);
 			path = DepthCam;
 			sourceTree = "<group>";
 		};
@@ -256,6 +269,11 @@
 				DEVELOPMENT_TEAM = 69M3S348XL;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DepthCam/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to capture depth data.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "This app uses the TrueDepth camera for depth capture.\n";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save point cloud recordings.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Save point cloud recordings.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -269,6 +287,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.danidh.DepthCam;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -288,6 +309,11 @@
 				DEVELOPMENT_TEAM = 69M3S348XL;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DepthCam/Info.plist;
+				INFOPLIST_KEY_NSCameraUsageDescription = "This app uses the camera to capture depth data.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "This app uses the TrueDepth camera for depth capture.\n";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save point cloud recordings.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Save point cloud recordings.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -301,6 +327,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.danidh.DepthCam;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
