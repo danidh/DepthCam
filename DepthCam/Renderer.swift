@@ -25,6 +25,11 @@ class Renderer: NSObject, MTKViewDelegate {
     var isRecording = false
     var videoRecorder = VideoRecorder()
     
+    // Transform State
+    var rotationX: Float = 0
+    var rotationY: Float = 0
+    var scale: Float = 1.0
+    
     init?(metalKitView: MTKView) {
         guard let device = MTLCreateSystemDefaultDevice() else { return nil }
         self.device = device
@@ -100,24 +105,38 @@ class Renderer: NSObject, MTKViewDelegate {
         renderEncoder.setFragmentTexture(depthTexture, index: 0)
         renderEncoder.setVertexTexture(depthTexture, index: 0)
         
-        // --- ASPECT RATIO LOGIC ---
+        // --- MATRIX LOGIC ---
         let isLandscape = view.bounds.width > view.bounds.height
         
-        // 1. Calculate Aspect Ratio
         let aspect: Float
         if isLandscape {
-            // In Landscape, the view is internally TALL (because we swap dimensions in ContentView).
-            // So we feed it the Portrait ratio (9:16).
-            // When ContentView rotates this -90 degrees, it becomes a perfect 16:9 Landscape.
             aspect = Float(9.0 / 16.0)
         } else {
-            // In Portrait, we obey the buttons.
             aspect = Float(recordingFormat.aspectRatio)
         }
         
         let projectionMatrix = simd_float4x4.makePerspective(fovyRadians: Float.pi / 2.5, aspect: aspect, nearZ: 0.1, farZ: 100.0)
-        let viewMatrix = simd_float4x4.makeTranslation(0, 0, -1.0)
-        let viewProjection = matrix_multiply(projectionMatrix, viewMatrix)
+        
+        // PIVOT LOGIC (The Fix)
+        let pivotDepth: Float = 1.5
+        
+        // 1. Center the pivot point (move 1.5m closer)
+        let pivotIn = simd_float4x4.makeTranslation(0, 0, pivotDepth)
+        
+        // 2. Move it back to its original spot (move 1.5m back)
+        // FIX: Removed the extra "-1.0". We don't want to push the camera away!
+        let pivotOut = simd_float4x4.makeTranslation(0, 0, -pivotDepth)
+        
+        let rotX = simd_float4x4.makeRotation(angle: rotationX, axis: simd_float3(1, 0, 0))
+        let rotY = simd_float4x4.makeRotation(angle: rotationY, axis: simd_float3(0, 1, 0))
+        let rotation = matrix_multiply(rotX, rotY)
+        
+        let scaleMatrix = simd_float4x4.makeScale(scale, scale, scale)
+        
+        // Transform Order: Out * Scale * Rotation * In
+        let modelView = matrix_multiply(pivotOut, matrix_multiply(scaleMatrix, matrix_multiply(rotation, pivotIn)))
+        
+        let viewProjection = matrix_multiply(projectionMatrix, modelView)
         
         var uniforms = Uniforms(width: Float(width),
                                 height: Float(height),
@@ -153,6 +172,25 @@ extension simd_float4x4 {
             simd_float4( 0, ys, 0,   0),
             simd_float4( 0,  0, zs, -1),
             simd_float4( 0,  0, zs * nearZ, 0)
+        ))
+    }
+    
+    static func makeRotation(angle: Float, axis: simd_float3) -> simd_float4x4 {
+        let rows = [
+            simd_float4(cos(angle) + axis.x*axis.x*(1 - cos(angle)), axis.x*axis.y*(1 - cos(angle)) - axis.z*sin(angle), axis.x*axis.z*(1 - cos(angle)) + axis.y*sin(angle), 0),
+            simd_float4(axis.y*axis.x*(1 - cos(angle)) + axis.z*sin(angle), cos(angle) + axis.y*axis.y*(1 - cos(angle)), axis.y*axis.z*(1 - cos(angle)) - axis.x*sin(angle), 0),
+            simd_float4(axis.z*axis.x*(1 - cos(angle)) - axis.y*sin(angle), axis.z*axis.y*(1 - cos(angle)) + axis.x*sin(angle), cos(angle) + axis.z*axis.z*(1 - cos(angle)), 0),
+            simd_float4(0, 0, 0, 1)
+        ]
+        return float4x4(rows: rows)
+    }
+    
+    static func makeScale(_ x: Float, _ y: Float, _ z: Float) -> simd_float4x4 {
+        return simd_float4x4(columns: (
+            simd_float4(x, 0, 0, 0),
+            simd_float4(0, y, 0, 0),
+            simd_float4(0, 0, z, 0),
+            simd_float4(0, 0, 0, 1)
         ))
     }
 }

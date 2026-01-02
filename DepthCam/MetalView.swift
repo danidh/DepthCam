@@ -12,32 +12,46 @@ struct MetalView: UIViewRepresentable {
     var pixelBuffer: CVPixelBuffer?
     var isRecording: Bool
     var format: RecordingFormat
+    
+    // Bindings
+    var rotationX: Float
+    var rotationY: Float
+    var scale: Float // NEW: Zoom Binding
 
-    func makeCoordinator() -> Renderer {
-        Renderer(metalKitView: MTKView())!
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
     }
 
     func makeUIView(context: Context) -> MTKView {
         let mtkView = MTKView()
-        mtkView.device = context.coordinator.device
-        mtkView.delegate = context.coordinator
         
-        mtkView.depthStencilPixelFormat = .depth32Float
-        mtkView.colorPixelFormat = .bgra8Unorm
-        mtkView.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
-        mtkView.framebufferOnly = false
+        if let renderer = Renderer(metalKitView: mtkView) {
+            mtkView.delegate = renderer
+            context.coordinator.renderer = renderer
+        }
         
         return mtkView
     }
 
     func updateUIView(_ uiView: MTKView, context: Context) {
-        context.coordinator.currentPixelBuffer = pixelBuffer
-        context.coordinator.recordingFormat = format
+        guard let renderer = context.coordinator.renderer else { return }
         
-        if isRecording && !context.coordinator.isRecording {
-            context.coordinator.startRecording()
-        } else if !isRecording && context.coordinator.isRecording {
-            context.coordinator.stopRecording()
+        renderer.currentPixelBuffer = pixelBuffer
+        renderer.recordingFormat = format
+        
+        // Pass Transforms
+        renderer.rotationX = rotationX
+        renderer.rotationY = rotationY
+        renderer.scale = scale // NEW
+        
+        if isRecording && !renderer.isRecording {
+            renderer.startRecording()
+        } else if !isRecording && renderer.isRecording {
+            renderer.stopRecording()
         }
+    }
+    
+    class Coordinator {
+        var renderer: Renderer?
     }
 }

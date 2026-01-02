@@ -34,21 +34,24 @@ vertex VertexOut vertexShader(uint vertexID [[vertex_id]],
     
     out.texCoord = float2(nX, nY);
     
-    // LOGIC:
-    // 1. Swap Axes for Portrait (nX -> Y).
     float x = nY - 0.5;
     float y = (1.0 - nX) - 0.5;
-
-    // 2. Scale
-    // FIX: Remove the "0.75" factor.
-    // By scaling x and y equally (2.0), we ensure square pixels (no squishing).
-    // The Projection Matrix (calculated in Renderer) will handle the Aspect Fill
-    // by cropping the edges naturally if the screen shape differs from the sensor shape.
-    x *= 2.0;
-    y *= 2.0;
-
+    
     constexpr sampler s(address::clamp_to_edge, filter::nearest);
     float depth = depthTexture.sample(s, out.texCoord, level(0)).r;
+
+    // --- GEOMETRY FIXES ---
+    
+    // 1. UNSQUISH (Aspect Ratio)
+    x *= (4.0 / 3.0);
+    
+    // 2. UNPROJECT (Perspective)
+    // FIX: Reduced factor from 1.1 to 0.75.
+    // Since we moved the camera closer in Renderer.swift, we need a smaller
+    // spread factor to maintain realistic proportions (approx tan(37deg)).
+    x *= depth * 0.75;
+    y *= depth * 0.75;
+
     float4 positionLocal = float4(x, y, -depth, 1.0);
     out.position = uniforms.viewProjectionMatrix * positionLocal;
     out.pointSize = 4.0;
@@ -60,11 +63,11 @@ vertex VertexOut vertexShader(uint vertexID [[vertex_id]],
 fragment float4 fragmentShader(VertexOut in [[stage_in]]) {
     float depth = in.depthVal;
     
-    if (depth <= 0.0 || depth > 2.0) {
+    if (depth <= 0.0 || depth > 3.0) {
         discard_fragment();
     }
     
-    float intensity = 1.0 - (depth / 2.0);
+    float intensity = 1.0 - (depth / 2.5);
     intensity = max(intensity, 0.1);
     
     return float4(0.0, intensity, intensity, 1.0);
